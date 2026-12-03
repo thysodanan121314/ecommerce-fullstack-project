@@ -136,19 +136,6 @@ API documentation is provided using Swagger / OpenAPI.
 
 Postman collections are included in the `documentation/postman/` directory for testing API endpoints.
 
-## 📊 UML Diagrams
-
-Project design and system architecture diagrams are available in:
-
-```text
-documentation/uml/
-```
-
-Diagrams include:
-- Use Case Diagram
-- Class Diagram
-- Entity Relationship Diagram (ERD)
-- Sequence Diagram
 
 ## 🔐 Security
 
@@ -176,3 +163,33 @@ Built as a practical learning project to improve full-stack development skills u
 ---
 
 ⭐ If you find this project useful, feel free to explore the source code and documentation.
+## 📚 API Documentation
+
+This project provides API documentation and testing resources to help developers understand and test the backend RESTful API.
+
+### Swagger / OpenAPI
+
+The API documentation is available in:
+
+`documentation/swagger/`
+
+- `openapi.json` - OpenAPI specification.
+- `swagger-documentation.pdf` - API documentation in PDF format (if available).
+
+### Postman Collection
+
+The Postman collection is available in:
+
+`documentation/postman/`
+
+To test the API:
+
+1. Open Postman.
+2. Import `ecommerce-api-collection.json`.
+3. Configure the API base URL.
+4. Login to obtain an authentication token when required.
+5. Test the available API endpoints.
+
+**Base API URL (Local Development):**
+
+`http://127.0.0.1:8000/api`
