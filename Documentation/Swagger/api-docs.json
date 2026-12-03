@@ -1,0 +1,2375 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "E-commerce Management API",
+        "description": "REST API documentation for E-commerce Management System",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://127.0.0.1:8000",
+            "description": "Local Development Server"
+        }
+    ],
+    "paths": {
+        "/api/register": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Register a customer account",
+                "description": "Creates a user using the supplied name, email, and confirmed password, then returns a Sanctum personal access token. New users receive the default role configured by the database.",
+                "operationId": "registerUser",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "password",
+                                    "password_confirmation"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Jamie Doe",
+                                        "maxLength": 255
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "jamie@example.com",
+                                        "maxLength": 255
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123",
+                                        "minLength": 8
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            "example": {
+                                "name": "Jamie Doe",
+                                "email": "jamie@example.com",
+                                "password": "password123",
+                                "password_confirmation": "password123"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Registration successful",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "message": "Registration successful",
+                                    "user": {
+                                        "id": 1,
+                                        "name": "Jamie Doe",
+                                        "email": "jamie@example.com",
+                                        "role": "customer"
+                                    },
+                                    "token": "1|example-token"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed, including an email already in use"
+                    }
+                }
+            }
+        },
+        "/api/login": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Log in",
+                "description": "Checks the supplied email and password and returns a Sanctum personal access token. Incorrect credentials are returned as a validation error.",
+                "operationId": "loginUser",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "jamie@example.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            "example": {
+                                "email": "jamie@example.com",
+                                "password": "password123"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Login successful",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "message": "Login successful",
+                                    "user": {
+                                        "id": 1,
+                                        "name": "Jamie Doe",
+                                        "email": "jamie@example.com",
+                                        "role": "customer"
+                                    },
+                                    "token": "1|example-token"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed or credentials are incorrect"
+                    }
+                }
+            }
+        },
+        "/api/me": {
+            "get": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Get the authenticated user",
+                "description": "Returns the user associated with the current Sanctum token.",
+                "operationId": "getCurrentUser",
+                "responses": {
+                    "200": {
+                        "description": "Authenticated user returned",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "user": {
+                                        "id": 1,
+                                        "name": "Jamie Doe",
+                                        "email": "jamie@example.com",
+                                        "role": "customer"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/logout": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Log out",
+                "description": "Deletes the current Sanctum access token. Other tokens belonging to the user are not deleted.",
+                "operationId": "logoutUser",
+                "responses": {
+                    "200": {
+                        "description": "Current token deleted",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "message": "Logout successful"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/products": {
+            "get": {
+                "tags": [
+                    "Products"
+                ],
+                "summary": "List products",
+                "description": "Returns all products, newest first, with each product category and image collection. This route is public.",
+                "operationId": "listProducts",
+                "responses": {
+                    "200": {
+                        "description": "Products returned",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "data": [
+                                        {
+                                            "id": 1,
+                                            "name": "Canvas Backpack",
+                                            "slug": "canvas-backpack",
+                                            "description": "Everyday backpack",
+                                            "price": "49.99",
+                                            "stock": 12,
+                                            "is_active": true,
+                                            "category_id": 1,
+                                            "created_at": "2026-12-02T00:00:00.000000Z",
+                                            "updated_at": "2026-12-02T00:00:00.000000Z",
+                                            "category": null,
+                                            "images": []
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Products"
+                ],
+                "summary": "Create a product",
+                "description": "Creates a product. Requires a valid Sanctum token and the admin role.",
+                "operationId": "createProduct",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "slug",
+                                    "price",
+                                    "stock",
+                                    "is_active"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Canvas Backpack",
+                                        "maxLength": 255
+                                    },
+                                    "slug": {
+                                        "type": "string",
+                                        "example": "canvas-backpack",
+                                        "maxLength": 255
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Everyday backpack",
+                                        "nullable": true
+                                    },
+                                    "price": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 49.99,
+                                        "minimum": 0
+                                    },
+                                    "stock": {
+                                        "type": "integer",
+                                        "example": 12,
+                                        "minimum": 0
+                                    },
+                                    "is_active": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "category_id": {
+                                        "type": "integer",
+                                        "example": 1,
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            "example": {
+                                "name": "Canvas Backpack",
+                                "slug": "canvas-backpack",
+                                "description": "Everyday backpack",
+                                "price": 49.99,
+                                "stock": 12,
+                                "is_active": true,
+                                "category_id": 1
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Product created",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "message": "Product created successfully",
+                                    "data": {
+                                        "id": 1,
+                                        "name": "Canvas Backpack",
+                                        "slug": "canvas-backpack",
+                                        "price": "49.99",
+                                        "stock": 12,
+                                        "is_active": true,
+                                        "category_id": 1
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The authenticated user is not an administrator"
+                    },
+                    "422": {
+                        "description": "Validation failed"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/products/{id}": {
+            "get": {
+                "tags": [
+                    "Products"
+                ],
+                "summary": "Get a product",
+                "description": "Returns one product with its category and images. The route is public; an unknown ID returns not found.",
+                "operationId": "showProduct",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Product ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Product returned",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "data": {
+                                        "id": 1,
+                                        "name": "Canvas Backpack",
+                                        "slug": "canvas-backpack",
+                                        "description": "Everyday backpack",
+                                        "price": "49.99",
+                                        "stock": 12,
+                                        "is_active": true,
+                                        "category_id": 1,
+                                        "created_at": "2026-12-02T00:00:00.000000Z",
+                                        "updated_at": "2026-12-02T00:00:00.000000Z",
+                                        "category": null,
+                                        "images": []
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Product not found"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Products"
+                ],
+                "summary": "Update a product",
+                "description": "Updates the supplied product fields. This PUT route uses the same partial-update validation as PATCH and requires the admin role.",
+                "operationId": "replaceProduct",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Product ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "example": 1
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Canvas Backpack",
+                                        "maxLength": 255
+                                    },
+                                    "slug": {
+                                        "type": "string",
+                                        "example": "canvas-backpack",
+                                        "maxLength": 255
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Updated description",
+                                        "nullable": true
+                                    },
+                                    "price": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 54.99,
+                                        "minimum": 0
+                                    },
+                                    "stock": {
+                                        "type": "integer",
+                                        "example": 10,
+                                        "minimum": 0
+                                    },
+                                    "is_active": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "category_id": {
+                                        "type": "integer",
+                                        "example": 1,
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            "example": {
+                                "price": 54.99,
+                                "stock": 10
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Product updated",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "message": "Product updated successfully",
+                                    "data": {
+                                        "id": 1,
+                                        "price": "54.99",
+                                        "stock": 10
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The authenticated user is not an administrator"
+                    },
+                    "404": {
+                        "description": "Product not found"
+                    },
+                    "422": {
+                        "description": "Validation failed"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Products"
+                ],
+                "summary": "Delete a product",
+                "description": "Deletes a product by ID. Requires the admin role.",
+                "operationId": "deleteProduct",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Product ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Product deleted",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "message": "Product deleted successfully"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The authenticated user is not an administrator"
+                    },
+                    "404": {
+                        "description": "Product not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "Products"
+                ],
+                "summary": "Partially update a product",
+                "description": "Updates only the supplied product fields using the controller validation rules. Requires the admin role.",
+                "operationId": "partiallyUpdateProduct",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Product ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "example": 1
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Canvas Backpack",
+                                        "maxLength": 255
+                                    },
+                                    "slug": {
+                                        "type": "string",
+                                        "example": "canvas-backpack",
+                                        "maxLength": 255
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Updated description",
+                                        "nullable": true
+                                    },
+                                    "price": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 54.99,
+                                        "minimum": 0
+                                    },
+                                    "stock": {
+                                        "type": "integer",
+                                        "example": 10,
+                                        "minimum": 0
+                                    },
+                                    "is_active": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "category_id": {
+                                        "type": "integer",
+                                        "example": 1,
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            "example": {
+                                "price": 54.99
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Product updated",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "message": "Product updated successfully",
+                                    "data": {
+                                        "id": 1,
+                                        "price": "54.99",
+                                        "stock": 12
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The authenticated user is not an administrator"
+                    },
+                    "404": {
+                        "description": "Product not found"
+                    },
+                    "422": {
+                        "description": "Validation failed"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/categories": {
+            "get": {
+                "tags": [
+                    "Categories"
+                ],
+                "summary": "List categories",
+                "description": "Returns all categories, newest first, with their products. This route is public.",
+                "operationId": "listCategories",
+                "responses": {
+                    "200": {
+                        "description": "Categories returned",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "message": "Categories retrieved successfully",
+                                    "data": [
+                                        {
+                                            "id": 1,
+                                            "name": "Bags",
+                                            "slug": "bags",
+                                            "description": null,
+                                            "is_active": true,
+                                            "products": []
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Categories"
+                ],
+                "summary": "Create a category",
+                "description": "Creates a category and generates its slug from the supplied name. Requires the admin role.",
+                "operationId": "createCategory",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "is_active"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Bags",
+                                        "maxLength": 255
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Bags and backpacks",
+                                        "nullable": true
+                                    },
+                                    "is_active": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            "example": {
+                                "name": "Bags",
+                                "description": "Bags and backpacks",
+                                "is_active": true
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Category created",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "message": "Category created successfully",
+                                    "data": {
+                                        "id": 1,
+                                        "name": "Bags",
+                                        "slug": "bags",
+                                        "description": "Bags and backpacks",
+                                        "is_active": true
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The authenticated user is not an administrator"
+                    },
+                    "422": {
+                        "description": "Validation failed or the generated slug already exists"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/categories/{id}": {
+            "get": {
+                "tags": [
+                    "Categories"
+                ],
+                "summary": "Get a category",
+                "description": "Returns one category and its products. This route is public.",
+                "operationId": "showCategory",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Category ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Category returned",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "message": "Category retrieved successfully",
+                                    "data": {
+                                        "id": 1,
+                                        "name": "Bags",
+                                        "slug": "bags",
+                                        "description": null,
+                                        "is_active": true,
+                                        "products": []
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Category not found"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Categories"
+                ],
+                "summary": "Update a category",
+                "description": "Updates the supplied category fields. This PUT route uses the same partial-update validation as PATCH and requires the admin role.",
+                "operationId": "replaceCategory",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Category ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "example": 1
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Bags",
+                                        "maxLength": 255
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Updated category description",
+                                        "nullable": true
+                                    },
+                                    "is_active": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            "example": {
+                                "name": "Travel Bags"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Category updated",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "message": "Category updated successfully",
+                                    "data": {
+                                        "id": 1,
+                                        "name": "Travel Bags",
+                                        "slug": "travel-bags",
+                                        "products": []
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The authenticated user is not an administrator"
+                    },
+                    "404": {
+                        "description": "Category not found"
+                    },
+                    "422": {
+                        "description": "Validation failed or the generated slug already exists"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Categories"
+                ],
+                "summary": "Delete a category",
+                "description": "Deletes a category by ID. Requires the admin role.",
+                "operationId": "deleteCategory",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Category ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Category deleted",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "message": "Category deleted successfully"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The authenticated user is not an administrator"
+                    },
+                    "404": {
+                        "description": "Category not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "Categories"
+                ],
+                "summary": "Partially update a category",
+                "description": "Updates only the supplied category fields and regenerates the slug when the name changes. Requires the admin role.",
+                "operationId": "partiallyUpdateCategory",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Category ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "example": 1
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Travel Bags",
+                                        "maxLength": 255
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Updated category description",
+                                        "nullable": true
+                                    },
+                                    "is_active": {
+                                        "type": "boolean",
+                                        "example": false
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            "example": {
+                                "is_active": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Category updated",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "message": "Category updated successfully",
+                                    "data": {
+                                        "id": 1,
+                                        "name": "Bags",
+                                        "slug": "bags",
+                                        "is_active": false,
+                                        "products": []
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The authenticated user is not an administrator"
+                    },
+                    "404": {
+                        "description": "Category not found"
+                    },
+                    "422": {
+                        "description": "Validation failed or the generated slug already exists"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/product-images": {
+            "get": {
+                "tags": [
+                    "Product Images"
+                ],
+                "summary": "List product images",
+                "description": "Returns product images, newest first, including each related product. Requires the admin role.",
+                "operationId": "listProductImages",
+                "responses": {
+                    "200": {
+                        "description": "Product images returned",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "data": [
+                                        {
+                                            "id": 1,
+                                            "product_id": 1,
+                                            "image_path": "products/backpack.jpg",
+                                            "is_primary": true,
+                                            "product": {
+                                                "id": 1,
+                                                "name": "Canvas Backpack"
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The authenticated user is not an administrator"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Product Images"
+                ],
+                "summary": "Upload a product image",
+                "description": "Uploads an image to the public products storage disk. The image must be JPG, JPEG, PNG, or WebP and no larger than 5120 KB (5 MB). Requires the admin role.",
+                "operationId": "uploadProductImage",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "required": [
+                                    "product_id",
+                                    "image"
+                                ],
+                                "properties": {
+                                    "product_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "image": {
+                                        "description": "JPG, JPEG, PNG, or WebP image; maximum 5120 KB",
+                                        "type": "string",
+                                        "format": "binary"
+                                    },
+                                    "is_primary": {
+                                        "description": "Optional; defaults to false",
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object",
+                                "example": {
+                                    "product_id": 1,
+                                    "is_primary": true
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Product image uploaded",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "message": "Product image uploaded successfully",
+                                    "data": {
+                                        "id": 1,
+                                        "product_id": 1,
+                                        "image_path": "products/backpack.jpg",
+                                        "is_primary": true
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The authenticated user is not an administrator"
+                    },
+                    "422": {
+                        "description": "Validation failed, including unsupported image formats or files over 5120 KB"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/product-images/{product_image}": {
+            "get": {
+                "tags": [
+                    "Product Images"
+                ],
+                "summary": "Get a product image",
+                "description": "Returns one product image and its related product. Requires the admin role.",
+                "operationId": "showProductImage",
+                "parameters": [
+                    {
+                        "name": "product_image",
+                        "in": "path",
+                        "description": "Product image ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Product image returned",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "data": {
+                                        "id": 1,
+                                        "product_id": 1,
+                                        "image_path": "products/backpack.jpg",
+                                        "is_primary": true,
+                                        "product": {
+                                            "id": 1,
+                                            "name": "Canvas Backpack"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The authenticated user is not an administrator"
+                    },
+                    "404": {
+                        "description": "Product image not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Product Images"
+                ],
+                "summary": "Update a product image",
+                "description": "Updates the supplied product-image fields. The route accepts multipart form data; a replacement image, when supplied, must be JPG, JPEG, PNG, or WebP and at most 5120 KB (5 MB). Requires the admin role.",
+                "operationId": "replaceProductImage",
+                "parameters": [
+                    {
+                        "name": "product_image",
+                        "in": "path",
+                        "description": "Product image ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "example": 1
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "properties": {
+                                    "product_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "image": {
+                                        "description": "Optional replacement image; JPG, JPEG, PNG, or WebP; maximum 5120 KB",
+                                        "type": "string",
+                                        "format": "binary"
+                                    },
+                                    "is_primary": {
+                                        "type": "boolean",
+                                        "example": false
+                                    }
+                                },
+                                "type": "object",
+                                "example": {
+                                    "product_id": 1,
+                                    "is_primary": false
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Product image updated",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "message": "Product image updated successfully",
+                                    "data": {
+                                        "id": 1,
+                                        "product_id": 1,
+                                        "image_path": "products/backpack.jpg",
+                                        "is_primary": false
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The authenticated user is not an administrator"
+                    },
+                    "404": {
+                        "description": "Product image not found"
+                    },
+                    "422": {
+                        "description": "Validation failed"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Product Images"
+                ],
+                "summary": "Delete a product image",
+                "description": "Deletes the image file from public storage and removes its database record. Requires the admin role.",
+                "operationId": "deleteProductImage",
+                "parameters": [
+                    {
+                        "name": "product_image",
+                        "in": "path",
+                        "description": "Product image ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Product image deleted",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "message": "Product image deleted successfully"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The authenticated user is not an administrator"
+                    },
+                    "404": {
+                        "description": "Product image not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "Product Images"
+                ],
+                "summary": "Partially update a product image",
+                "description": "Updates only the supplied product-image fields. A replacement image, when supplied, must be JPG, JPEG, PNG, or WebP and at most 5120 KB (5 MB). Requires the admin role.",
+                "operationId": "partiallyUpdateProductImage",
+                "parameters": [
+                    {
+                        "name": "product_image",
+                        "in": "path",
+                        "description": "Product image ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "example": 1
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "properties": {
+                                    "product_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "image": {
+                                        "description": "Optional replacement image; JPG, JPEG, PNG, or WebP; maximum 5120 KB",
+                                        "type": "string",
+                                        "format": "binary"
+                                    },
+                                    "is_primary": {
+                                        "type": "boolean",
+                                        "example": false
+                                    }
+                                },
+                                "type": "object",
+                                "example": {
+                                    "is_primary": false
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Product image updated",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "message": "Product image updated successfully",
+                                    "data": {
+                                        "id": 1,
+                                        "product_id": 1,
+                                        "image_path": "products/backpack.jpg",
+                                        "is_primary": false
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The authenticated user is not an administrator"
+                    },
+                    "404": {
+                        "description": "Product image not found"
+                    },
+                    "422": {
+                        "description": "Validation failed"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/cart": {
+            "get": {
+                "tags": [
+                    "Cart"
+                ],
+                "summary": "Get the current user cart",
+                "description": "Returns or initializes the authenticated user cart, including its items, products, and product images. Requires a Sanctum token and the customer or admin role.",
+                "operationId": "getCart",
+                "responses": {
+                    "200": {
+                        "description": "Cart returned or initialized",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "data": {
+                                        "id": 1,
+                                        "user_id": 1,
+                                        "items": []
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The user must have the customer or admin role"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Cart"
+                ],
+                "summary": "Initialize the current user cart",
+                "description": "Creates the authenticated user cart if needed, otherwise returns the existing cart with its items and products. Requires the customer or admin role.",
+                "operationId": "initializeCart",
+                "responses": {
+                    "200": {
+                        "description": "Cart is ready",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "message": "Cart is ready",
+                                    "data": {
+                                        "id": 1,
+                                        "user_id": 1,
+                                        "items": []
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The user must have the customer or admin role"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/cart-items": {
+            "get": {
+                "tags": [
+                    "Cart Items"
+                ],
+                "summary": "List current user cart items",
+                "description": "Returns the authenticated user cart items, newest first, including each product and its images. Requires the customer or admin role.",
+                "operationId": "listCartItems",
+                "responses": {
+                    "200": {
+                        "description": "Cart items returned",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "data": [
+                                        {
+                                            "id": 1,
+                                            "cart_id": 1,
+                                            "product_id": 1,
+                                            "quantity": 2,
+                                            "product": {
+                                                "id": 1,
+                                                "name": "Canvas Backpack",
+                                                "images": []
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The user must have the customer or admin role"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Cart Items"
+                ],
+                "summary": "Add a product to the cart",
+                "description": "Adds the requested quantity to the user cart, accumulating with an existing cart item. The product must be active and total quantity cannot exceed stock. Requires the customer or admin role.",
+                "operationId": "addCartItem",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "product_id",
+                                    "quantity"
+                                ],
+                                "properties": {
+                                    "product_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "quantity": {
+                                        "type": "integer",
+                                        "example": 2,
+                                        "minimum": 1
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            "example": {
+                                "product_id": 1,
+                                "quantity": 2
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Product added",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "message": "Product added to cart successfully",
+                                    "data": {
+                                        "id": 1,
+                                        "cart_id": 1,
+                                        "product_id": 1,
+                                        "quantity": 2,
+                                        "product": {
+                                            "id": 1,
+                                            "name": "Canvas Backpack"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The user must have the customer or admin role"
+                    },
+                    "404": {
+                        "description": "Product not found"
+                    },
+                    "422": {
+                        "description": "Validation failed, product is inactive, or requested quantity exceeds stock"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/cart-items/{id}": {
+            "put": {
+                "tags": [
+                    "Cart Items"
+                ],
+                "summary": "Update a cart item quantity",
+                "description": "Sets the cart item quantity. The item must belong to the authenticated user cart; the product must be active and have sufficient stock. Requires the customer or admin role.",
+                "operationId": "updateCartItem",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Cart item ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "example": 1
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "quantity"
+                                ],
+                                "properties": {
+                                    "quantity": {
+                                        "type": "integer",
+                                        "example": 3,
+                                        "minimum": 1
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            "example": {
+                                "quantity": 3
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Cart item updated",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "message": "Cart item updated successfully",
+                                    "data": {
+                                        "id": 1,
+                                        "cart_id": 1,
+                                        "product_id": 1,
+                                        "quantity": 3,
+                                        "product": {
+                                            "id": 1,
+                                            "name": "Canvas Backpack"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The user must have the customer or admin role"
+                    },
+                    "404": {
+                        "description": "Cart item not found"
+                    },
+                    "422": {
+                        "description": "Validation failed, product is inactive, or requested quantity exceeds stock"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Cart Items"
+                ],
+                "summary": "Remove a cart item",
+                "description": "Deletes an item from the authenticated user cart. Requires the customer or admin role.",
+                "operationId": "deleteCartItem",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Cart item ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Cart item removed",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "message": "Cart item removed successfully"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The user must have the customer or admin role"
+                    },
+                    "404": {
+                        "description": "Cart item not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/orders": {
+            "get": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "List current user orders",
+                "description": "Returns only orders belonging to the authenticated user, newest first, with their order items. Requires the customer or admin role.",
+                "operationId": "listOrders",
+                "responses": {
+                    "200": {
+                        "description": "Orders returned",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "data": [
+                                        {
+                                            "id": 1,
+                                            "user_id": 1,
+                                            "order_number": "ORD-ABC123DEF456",
+                                            "total_amount": "99.98",
+                                            "status": "pending",
+                                            "shipping_address": "123 Example Street",
+                                            "items": [
+                                                {
+                                                    "id": 1,
+                                                    "product_id": 1,
+                                                    "product_name": "Canvas Backpack",
+                                                    "price": "49.99",
+                                                    "quantity": 2,
+                                                    "subtotal": "99.98"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The user must have the customer or admin role"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "Create an order",
+                "description": "Creates an order for the authenticated user, calculates totals from current product prices, and decreases stock. Items must have distinct product IDs; each product must be active and have sufficient stock. Requires the customer or admin role.",
+                "operationId": "createOrder",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "shipping_address",
+                                    "items"
+                                ],
+                                "properties": {
+                                    "shipping_address": {
+                                        "type": "string",
+                                        "example": "123 Example Street"
+                                    },
+                                    "items": {
+                                        "type": "array",
+                                        "items": {
+                                            "required": [
+                                                "product_id",
+                                                "quantity"
+                                            ],
+                                            "properties": {
+                                                "product_id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "quantity": {
+                                                    "type": "integer",
+                                                    "example": 2,
+                                                    "minimum": 1
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        "minItems": 1
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            "example": {
+                                "shipping_address": "123 Example Street",
+                                "items": [
+                                    {
+                                        "product_id": 1,
+                                        "quantity": 2
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Order created and stock decreased",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "message": "Order created successfully",
+                                    "data": {
+                                        "id": 1,
+                                        "user_id": 1,
+                                        "order_number": "ORD-ABC123DEF456",
+                                        "total_amount": "99.98",
+                                        "status": "pending",
+                                        "shipping_address": "123 Example Street",
+                                        "items": [
+                                            {
+                                                "id": 1,
+                                                "product_id": 1,
+                                                "product_name": "Canvas Backpack",
+                                                "price": "49.99",
+                                                "quantity": 2,
+                                                "subtotal": "99.98"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The user must have the customer or admin role"
+                    },
+                    "404": {
+                        "description": "A requested product does not exist or is inactive"
+                    },
+                    "422": {
+                        "description": "Validation failed or product stock is insufficient"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/orders/{id}": {
+            "get": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "Get an order",
+                "description": "Returns an order belonging to the authenticated user, including its order items. Requires the customer or admin role.",
+                "operationId": "showOrder",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Order ID belonging to the authenticated user",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Order returned",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "data": {
+                                        "id": 1,
+                                        "user_id": 1,
+                                        "order_number": "ORD-ABC123DEF456",
+                                        "total_amount": "99.98",
+                                        "status": "pending",
+                                        "shipping_address": "123 Example Street",
+                                        "items": [
+                                            {
+                                                "id": 1,
+                                                "product_id": 1,
+                                                "product_name": "Canvas Backpack",
+                                                "price": "49.99",
+                                                "quantity": 2,
+                                                "subtotal": "99.98"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The user must have the customer or admin role"
+                    },
+                    "404": {
+                        "description": "Order not found for the authenticated user"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "Update an order shipping address",
+                "description": "The route requires the admin role. The controller updates only an order belonging to the authenticated user and only while its status is pending; the shipping_address field is optional.",
+                "operationId": "updateOrder",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Order ID belonging to the authenticated user",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "example": 1
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "shipping_address": {
+                                        "type": "string",
+                                        "example": "456 New Example Street"
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            "example": {
+                                "shipping_address": "456 New Example Street"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Order updated",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "message": "Order updated successfully",
+                                    "data": {
+                                        "id": 1,
+                                        "status": "pending",
+                                        "shipping_address": "456 New Example Street",
+                                        "items": []
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The authenticated user is not an administrator"
+                    },
+                    "404": {
+                        "description": "Order not found for the authenticated user"
+                    },
+                    "422": {
+                        "description": "Validation failed or the order is not pending"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "Cancel an order",
+                "description": "Cancels an order belonging to the authenticated user if it is pending and restores its item quantities to product stock. Requires the customer or admin role.",
+                "operationId": "cancelOrder",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Order ID belonging to the authenticated user",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Order cancelled and stock restored",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "message": "Order cancelled successfully"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The user must have the customer or admin role"
+                    },
+                    "404": {
+                        "description": "Order not found for the authenticated user"
+                    },
+                    "422": {
+                        "description": "Only pending orders can be cancelled"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/order-items": {
+            "get": {
+                "tags": [
+                    "Order Items"
+                ],
+                "summary": "List order items",
+                "description": "Returns all order items, newest first, with their related order and product. Requires the admin role.",
+                "operationId": "listOrderItems",
+                "responses": {
+                    "200": {
+                        "description": "Order items returned",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "data": [
+                                        {
+                                            "id": 1,
+                                            "order_id": 1,
+                                            "product_id": 1,
+                                            "product_name": "Canvas Backpack",
+                                            "price": "49.99",
+                                            "quantity": 2,
+                                            "subtotal": "99.98"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The authenticated user is not an administrator"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/order-items/{id}": {
+            "get": {
+                "tags": [
+                    "Order Items"
+                ],
+                "summary": "Get an order item",
+                "description": "Returns one order item with its related order and product. Requires the admin role.",
+                "operationId": "showOrderItem",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Order item ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Order item returned",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "data": {
+                                        "id": 1,
+                                        "order_id": 1,
+                                        "product_id": 1,
+                                        "product_name": "Canvas Backpack",
+                                        "price": "49.99",
+                                        "quantity": 2,
+                                        "subtotal": "99.98"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The authenticated user is not an administrator"
+                    },
+                    "404": {
+                        "description": "Order item not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Order Items"
+                ],
+                "summary": "Delete an order item",
+                "description": "Deletes an order item by ID. Requires the admin role.",
+                "operationId": "deleteOrderItem",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Order item ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Order item deleted",
+                        "content": {
+                            "application/json": {
+                                "schema": {},
+                                "example": {
+                                    "success": true,
+                                    "message": "Order item deleted successfully"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "The authenticated user is not an administrator"
+                    },
+                    "404": {
+                        "description": "Order item not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "sanctum": {
+                "type": "http",
+                "description": "Laravel Sanctum API token. Enter the token without the \"Bearer \" prefix.",
+                "bearerFormat": "Personal Access Token",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Authentication",
+            "description": "Register, login, and manage the current session"
+        },
+        {
+            "name": "Products",
+            "description": "Browse products and administer the product catalog"
+        },
+        {
+            "name": "Categories",
+            "description": "Browse and administer product categories"
+        },
+        {
+            "name": "Product Images",
+            "description": "Upload and administer product images"
+        },
+        {
+            "name": "Cart",
+            "description": "Access and initialize the authenticated user cart"
+        },
+        {
+            "name": "Cart Items",
+            "description": "Manage items in the authenticated user cart"
+        },
+        {
+            "name": "Orders",
+            "description": "Create and manage the authenticated user orders"
+        },
+        {
+            "name": "Order Items",
+            "description": "Read and administer order items"
+        }
+    ]
+}
